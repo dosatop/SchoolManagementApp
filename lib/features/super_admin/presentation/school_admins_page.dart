@@ -1,3 +1,4 @@
+import 'package:app/core/security/reset_password_sheet%20(1).dart';
 import 'package:app/features/super_admin/models/school_people_models.dart';
 import 'package:app/features/super_admin/presentation/create_school_admin_page.dart';
 import 'package:app/features/super_admin/presentation/widgets/school_people_forms.dart';
@@ -134,7 +135,10 @@ class _SchoolAdminsPageState extends ConsumerState<SchoolAdminsPage> {
                 ? 'Administrator for this school'
                 : 'Administrators for this school',
             stats: [
-              SpStat('With email', '${all.where((a) => a.email != null).length}'),
+              SpStat(
+                'With email',
+                '${all.where((a) => a.email != null).length}',
+              ),
               SpStat('With phone', '$withPhone'),
             ],
           ),
@@ -235,7 +239,10 @@ class _AdminCard extends StatelessWidget {
                   a.email ?? 'No email',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: SpColors.textSoft, fontSize: 12),
+                  style: const TextStyle(
+                    color: SpColors.textSoft,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -379,6 +386,8 @@ class _AdminSheet extends ConsumerWidget {
           ],
         ),
 
+        const SizedBox(height: 18),
+        ResetPasswordButton(id: a.id, name: a.fullName, email: a.email),
         SpSheetActions(
           onEdit: () async {
             final navigator = Navigator.of(context);

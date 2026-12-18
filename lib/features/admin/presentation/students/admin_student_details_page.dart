@@ -1,3 +1,4 @@
+import 'package:app/core/security/reset_password_sheet%20(1).dart';
 import 'package:app/features/admin/models/students/admin_student_detail_model.dart';
 import 'package:app/features/admin/models/students/admin_student_model.dart';
 import 'package:app/features/admin/models/students/admin_student_parent_model.dart';
@@ -302,6 +303,14 @@ class _AdminStudentDetailsPageState
             ),
             onSelected: (v) {
               if (v == 'refresh') _refresh();
+              if (v == 'reset') {
+                showResetPasswordSheet(
+                  context,
+                  id: _id,
+                  name: name,
+                  email: _clean(detail?.email),
+                );
+              }
               if (v == 'delete') _delete(name);
             },
             itemBuilder: (_) => [
@@ -312,6 +321,20 @@ class _AdminStudentDetailsPageState
                     Icon(Icons.refresh_rounded, size: 20),
                     SizedBox(width: 10),
                     Text('Refresh'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'reset',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.lock_reset_rounded,
+                      size: 20,
+                      color: Colors.orange.shade800,
+                    ),
+                    const SizedBox(width: 10),
+                    const Text('Reset password'),
                   ],
                 ),
               ),

@@ -1,9 +1,8 @@
+import 'package:app/core/security/reset_password_sheet%20(1).dart';
 import 'package:app/features/admin/models/parents/admin_parent_child_model.dart';
-import 'package:app/features/admin/models/parents/admin_parent_model.dart';
 import 'package:app/features/admin/providers/admin_provider.dart';
 import 'package:app/features/admin/providers/admin_student_provider.dart';
 import 'package:app/features/auth/provider/auth_provider.dart';
-import 'package:app/features/students/presentation/widgets/student_common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -97,6 +96,22 @@ class _AdminParentDetailsPageState
                     ),
 
                     IconButton(
+                      tooltip: 'Reset password',
+                      onPressed: _isDeleting
+                          ? null
+                          : () => showResetPasswordSheet(
+                              context,
+                              id: parent.parentId,
+                              name: parent.fullName,
+                              email: parent.email,
+                            ),
+                      icon: Icon(
+                        Icons.lock_reset_rounded,
+                        color: Colors.orange.shade800,
+                      ),
+                    ),
+
+                    IconButton(
                       tooltip: 'Delete Parent',
                       onPressed: _isDeleting
                           ? null
@@ -113,10 +128,8 @@ class _AdminParentDetailsPageState
         ),
 
         body: parentState.when(
-          loading: () => const StudentLoadingView(
-            layout: LoadingLayout.detail,
-            itemCount: 3,
-          ),
+          loading: () =>
+              const Center(child: CircularProgressIndicator(color: primary)),
 
           error: (_, __) => _errorState(),
 
@@ -282,167 +295,87 @@ class _AdminParentDetailsPageState
   // ================================================================
 
   Widget _parentHeader(AdminParentDetailModel parent) {
-    final childCount = parent.children.length;
-
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+
+      padding: const EdgeInsets.all(22),
+
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [primary, Color(0xFF2B3FD1)],
+          colors: [primary, Color(0xFF2437C5)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+
         borderRadius: BorderRadius.circular(22),
+
         boxShadow: [
           BoxShadow(
-            color: primary.withValues(alpha: .2),
+            color: primary.withOpacity(.18),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .16),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: .35),
-                    width: 2,
-                  ),
+          Container(
+            width: 68,
+            height: 68,
+
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(.15),
+              shape: BoxShape.circle,
+            ),
+
+            child: const Icon(
+              Icons.family_restroom,
+              color: Colors.white,
+              size: 34,
+            ),
+          ),
+
+          const SizedBox(width: 16),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                const Text(
+                  'Parent',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
-                child: Text(
-                  _initials(parent.fullName),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  parent.fullName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .15),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'PARENT',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      parent.fullName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
+
+                const SizedBox(height: 5),
+
+                Text(
+                  '${parent.children.length} '
+                  '${parent.children.length == 1 ? 'child' : 'children'}',
+
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              _headerStat(
-                Icons.child_care_rounded,
-                '$childCount',
-                childCount == 1 ? 'Child' : 'Children',
-              ),
-              const SizedBox(width: 10),
-              _headerStat(
-                Icons.class_outlined,
-                '${parent.children.map((c) => c.className).where((c) => c.isNotEmpty).toSet().length}',
-                'Classes',
-              ),
-              const SizedBox(width: 10),
-              _headerStat(
-                parent.phoneNumber.isEmpty
-                    ? Icons.phone_disabled_outlined
-                    : Icons.phone_in_talk_outlined,
-                parent.phoneNumber.isEmpty ? 'No' : 'Yes',
-                'Phone',
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
-  }
-
-  Widget _headerStat(IconData icon, String value, String label) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white70, size: 17),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 9.5),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _initials(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
   // ================================================================
@@ -525,15 +458,10 @@ class _AdminParentDetailsPageState
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
 
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
-          ),
-          child: _LinkStudentSheet(
-            parentId: parent.parentId,
-            linkedChildren: parent.children,
-          ),
+      builder: (_) {
+        return _LinkStudentSheet(
+          parentId: parent.parentId,
+          linkedChildren: parent.children,
         );
       },
     );
@@ -771,31 +699,20 @@ class _AdminParentDetailsPageState
       return;
     }
 
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-        .hasMatch(_emailController.text.trim())) {
-      _showMessage('Please enter a valid email.');
-      return;
-    }
-
     setState(() {
       _isSaving = true;
     });
 
-    dynamic updatedParent;
-    try {
-      updatedParent = await ref
-          .read(adminDashboardProvider.notifier)
-          .updateParent(
-            parentId: parent.parentId,
-            data: {
-              'fullName': _fullNameController.text.trim(),
-              'email': _emailController.text.trim(),
-              'phoneNumber': _phoneController.text.trim(),
-            },
-          );
-    } catch (_) {
-      updatedParent = null;
-    }
+    final updatedParent = await ref
+        .read(adminDashboardProvider.notifier)
+        .updateParent(
+          parentId: parent.parentId,
+          data: {
+            'fullName': _fullNameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'phoneNumber': _phoneController.text.trim(),
+          },
+        );
 
     if (!mounted) return;
 
@@ -875,14 +792,9 @@ class _AdminParentDetailsPageState
       _isDeleting = true;
     });
 
-    bool deleted = false;
-    try {
-      deleted = await ref
-          .read(adminDashboardProvider.notifier)
-          .deleteParent(parentId: parent.parentId);
-    } catch (_) {
-      deleted = false;
-    }
+    final deleted = await ref
+        .read(adminDashboardProvider.notifier)
+        .deleteParent(parentId: parent.parentId);
 
     if (!mounted) return;
 
@@ -995,28 +907,15 @@ class _ChildCardState extends ConsumerState<_ChildCard> {
           Row(
             children: [
               Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
+                width: 45,
+                height: 45,
+
                 decoration: BoxDecoration(
-                  color: Colors.purple.withValues(alpha: .09),
-                  borderRadius: BorderRadius.circular(14),
+                  color: Colors.purple.withOpacity(.09),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Text(
-                  child.studentName.trim().isEmpty
-                      ? '?'
-                      : child.studentName
-                          .trim()
-                          .split(RegExp(r'\s+'))
-                          .take(2)
-                          .map((w) => w[0].toUpperCase())
-                          .join(),
-                  style: const TextStyle(
-                    color: Colors.purple,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
-                ),
+
+                child: const Icon(Icons.school_outlined, color: Colors.purple),
               ),
 
               const SizedBox(width: 12),
@@ -1060,16 +959,11 @@ class _ChildCardState extends ConsumerState<_ChildCard> {
               // UNASSIGN BUTTON
               // ------------------------------------------------------
               IconButton(
-                tooltip: 'Unlink student',
+                tooltip: 'Unassign Student',
+
                 onPressed: _isUnassigning ? null : _confirmUnassign,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.red.withValues(alpha: .07),
-                ),
-                icon: const Icon(
-                  Icons.link_off_rounded,
-                  color: Colors.red,
-                  size: 20,
-                ),
+
+                icon: const Icon(Icons.link_off_rounded, color: Colors.red),
               ),
             ],
           ),
@@ -1210,11 +1104,6 @@ class _ChildCardState extends ConsumerState<_ChildCard> {
     // SHOW CENTERED BLOCKING LOADING DIALOG
     // --------------------------------------------------------------
 
-    // Capture these now: the card can be rebuilt/removed while the
-    // request is running, and the dialog must still be closed.
-    final rootNavigator = Navigator.of(context, rootNavigator: true);
-    final messenger = ScaffoldMessenger.of(context);
-
     final loadingFuture = showDialog<void>(
       context: context,
 
@@ -1294,26 +1183,28 @@ class _ChildCardState extends ConsumerState<_ChildCard> {
       success = false;
     }
 
+    if (!mounted) return;
+
     // --------------------------------------------------------------
-    // CLOSE LOADING DIALOG (always)
+    // CLOSE LOADING DIALOG
     // --------------------------------------------------------------
 
-    rootNavigator.pop();
+    Navigator.of(context, rootNavigator: true).pop();
 
     await loadingFuture;
 
-    if (mounted) {
-      setState(() {
-        _isUnassigning = false;
-      });
-    }
+    if (!mounted) return;
+
+    setState(() {
+      _isUnassigning = false;
+    });
 
     // --------------------------------------------------------------
     // FAILED
     // --------------------------------------------------------------
 
     if (!success) {
-      messenger.showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
             'Unable to unassign student. '
@@ -1330,7 +1221,7 @@ class _ChildCardState extends ConsumerState<_ChildCard> {
     // SUCCESS
     // --------------------------------------------------------------
 
-    messenger.showSnackBar(
+    ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           '${widget.child.studentName} '
@@ -1369,15 +1260,6 @@ class _LinkStudentSheetState extends ConsumerState<_LinkStudentSheet> {
 
   // Exact student ID currently being linked.
   String? _loadingStudentId;
-
-  final _searchController = TextEditingController();
-  String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1447,46 +1329,12 @@ class _LinkStudentSheetState extends ConsumerState<_LinkStudentSheet> {
               ),
             ),
 
-            const SizedBox(height: 14),
-
-            TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: InputDecoration(
-                hintText: 'Search name, number or class',
-                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 13),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: Colors.grey.shade500,
-                ),
-                filled: true,
-                fillColor: const Color(0xFFF6F7FB),
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(13),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
 
             Expanded(
               child: studentsState.when(
-                loading: () => ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    Shimmer(
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < 5; i++) ...[
-                            const ShimmerCard(),
-                            const SizedBox(height: 10),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: primary),
                 ),
 
                 error: (_, __) => _errorStudents(),
@@ -1517,37 +1365,17 @@ class _LinkStudentSheetState extends ConsumerState<_LinkStudentSheet> {
       return _emptyStudents();
     }
 
-    final shown = _query.isEmpty
-        ? availableStudents
-        : availableStudents.where((student) {
-            String f(dynamic v) => (v ?? '').toString().toLowerCase();
-            return f(student.studentName).contains(_query) ||
-                f(student.studentNumber).contains(_query) ||
-                f(student.className).contains(_query);
-          }).toList();
-
-    if (shown.isEmpty) {
-      return Center(
-        child: Text(
-          'No student matches your search.',
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-        ),
-      );
-    }
-
     return ListView.separated(
       physics: const BouncingScrollPhysics(),
 
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-
-      itemCount: shown.length,
+      itemCount: availableStudents.length,
 
       separatorBuilder: (_, __) {
         return const SizedBox(height: 10);
       },
 
       itemBuilder: (context, index) {
-        final student = shown[index];
+        final student = availableStudents[index];
 
         return _studentCard(student);
       },
@@ -1567,8 +1395,6 @@ class _LinkStudentSheetState extends ConsumerState<_LinkStudentSheet> {
 
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
 
       child: InkWell(
         borderRadius: BorderRadius.circular(16),

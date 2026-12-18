@@ -1,3 +1,4 @@
+import 'package:app/core/security/reset_password_sheet%20(1).dart';
 import 'package:app/features/super_admin/models/school_people_models.dart';
 import 'package:app/features/super_admin/presentation/widgets/school_people_ui.dart';
 import 'package:app/features/super_admin/presentation/widgets/school_people_forms.dart';
@@ -463,6 +464,12 @@ class _TeacherSheet extends ConsumerWidget {
                 ),
             ],
           ),
+        const SizedBox(height: 18),
+        ResetPasswordButton(
+          id: t.id,
+          name: t.fullName,
+          email: t.email,
+        ),
         SpSheetActions(
           onEdit: () async {
             final navigator = Navigator.of(context);
