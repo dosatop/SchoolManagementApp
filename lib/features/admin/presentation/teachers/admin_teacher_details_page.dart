@@ -1,3 +1,4 @@
+import 'package:app/core/security/reset_password_sheet.dart';
 import 'package:app/features/admin/models/admin_teacher_details_model.dart';
 import 'package:app/features/admin/models/admin_teacher_subject_model.dart';
 import 'package:app/features/admin/providers/admin_provider.dart';
@@ -287,6 +288,17 @@ class AdminTeacherDetailsPage extends ConsumerWidget {
                         context: context,
                         ref: ref,
                         teacher: teacher,
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      // RESET PASSWORD
+                      ResetPasswordButton(
+                        id: teacherId,
+                        name: teacher.teacherName.isNotEmpty
+                            ? teacher.teacherName
+                            : teacher.fullName,
+                        email: teacher.email,
                       ),
                     ]),
                   ),

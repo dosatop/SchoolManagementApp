@@ -252,7 +252,16 @@ class SuperAdminApi {
   // SUPER ADMIN — EDIT / DELETE
   // ==================================================================
 
-  Future<void> updateSchoolTeacher(
+  /// The API emails a new password to its owner. Returns why that email
+  /// failed, or null if it was sent or the password wasn't changed.
+  String? _passwordEmailError(String? newPassword, Object? data) {
+    if (newPassword == null) return null;
+    if (data is Map && data['emailSent'] == true) return null;
+    final error = data is Map ? data['emailError'] : null;
+    return error is String ? error : 'The email could not be sent.';
+  }
+
+  Future<String?> updateSchoolTeacher(
     String schoolId,
     String teacherId, {
     required String fullName,
@@ -260,7 +269,7 @@ class SuperAdminApi {
     String? phoneNumber,
     String? newPassword,
   }) async {
-    await dioClient.dio.put(
+    final response = await dioClient.dio.put(
       '${_school(schoolId)}/teachers/$teacherId',
       data: {
         'fullName': fullName,
@@ -269,13 +278,14 @@ class SuperAdminApi {
         'newPassword': newPassword,
       },
     );
+    return _passwordEmailError(newPassword, response.data);
   }
 
   Future<void> deleteSchoolTeacher(String schoolId, String teacherId) async {
     await dioClient.dio.delete('${_school(schoolId)}/teachers/$teacherId');
   }
 
-  Future<void> updateSchoolStudent(
+  Future<String?> updateSchoolStudent(
     String schoolId,
     String studentId, {
     required String fullName,
@@ -288,7 +298,7 @@ class SuperAdminApi {
     String? tradeId,
     String? tradeSubjectId,
   }) async {
-    await dioClient.dio.put(
+    final response = await dioClient.dio.put(
       '${_school(schoolId)}/students/$studentId',
       data: {
         'fullName': fullName,
@@ -302,6 +312,7 @@ class SuperAdminApi {
         'tradeSubjectId': tradeSubjectId,
       },
     );
+    return _passwordEmailError(newPassword, response.data);
   }
 
   Future<void> deleteSchoolStudent(String schoolId, String studentId) async {
@@ -431,7 +442,7 @@ class SuperAdminApi {
     return parseList(response.data, 'admins', SchoolAdmin.fromJson);
   }
 
-  Future<void> updateSchoolAdmin(
+  Future<String?> updateSchoolAdmin(
     String schoolId,
     String adminId, {
     required String fullName,
@@ -439,7 +450,7 @@ class SuperAdminApi {
     String? phoneNumber,
     String? newPassword,
   }) async {
-    await dioClient.dio.put(
+    final response = await dioClient.dio.put(
       '${_school(schoolId)}/admins/$adminId',
       data: {
         'fullName': fullName,
@@ -448,6 +459,7 @@ class SuperAdminApi {
         'newPassword': newPassword,
       },
     );
+    return _passwordEmailError(newPassword, response.data);
   }
 
   Future<void> deleteSchoolAdmin(String schoolId, String adminId) async {

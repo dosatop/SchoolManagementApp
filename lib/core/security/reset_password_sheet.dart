@@ -374,8 +374,8 @@ class _ResetSheetState extends ConsumerState<_ResetSheet> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Their old password stops working and they are signed '
-                  'out on every phone.',
+                  'Their old password stops working. A phone that is '
+                  'already signed in may stay signed in for a short while.',
                   style: TextStyle(
                     color: Colors.orange.shade900,
                     fontSize: 12,

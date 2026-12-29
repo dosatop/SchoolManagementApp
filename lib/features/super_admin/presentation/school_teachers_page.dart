@@ -1,4 +1,4 @@
-import 'package:app/core/security/reset_password_sheet%20(1).dart';
+import 'package:app/core/security/reset_password_sheet.dart';
 import 'package:app/features/super_admin/models/school_people_models.dart';
 import 'package:app/features/super_admin/presentation/widgets/school_people_ui.dart';
 import 'package:app/features/super_admin/presentation/widgets/school_people_forms.dart';

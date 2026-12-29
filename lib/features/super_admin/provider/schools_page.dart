@@ -223,29 +223,31 @@ class SchoolPeopleActions {
     required String email,
     String? phoneNumber,
     String? newPassword,
+    void Function(String error)? onEmailFailed,
   }) => _run(
-    () => _repo.updateSchoolTeacher(
-      schoolId,
-      teacherId,
-      fullName: fullName,
-      email: email,
-      phoneNumber: phoneNumber,
-      newPassword: newPassword,
-    ),
+    () async {
+      final emailError = await _repo.updateSchoolTeacher(
+        schoolId,
+        teacherId,
+        fullName: fullName,
+        email: email,
+        phoneNumber: phoneNumber,
+        newPassword: newPassword,
+      );
+      if (emailError != null) onEmailFailed?.call(emailError);
+    },
     () {
       _ref.invalidate(schoolTeachersProvider(schoolId));
       _ref.invalidate(schoolClassesProvider(schoolId)); // teacher names
     },
   );
 
-  Future<String?> deleteTeacher(
-    String schoolId, {
-    required String teacherId,
-  }) => _run(() => _repo.deleteSchoolTeacher(schoolId, teacherId), () {
-    _ref.invalidate(schoolTeachersProvider(schoolId));
-    _ref.invalidate(schoolClassesProvider(schoolId));
-    _refreshSchools();
-  });
+  Future<String?> deleteTeacher(String schoolId, {required String teacherId}) =>
+      _run(() => _repo.deleteSchoolTeacher(schoolId, teacherId), () {
+        _ref.invalidate(schoolTeachersProvider(schoolId));
+        _ref.invalidate(schoolClassesProvider(schoolId));
+        _refreshSchools();
+      });
 
   Future<String?> updateStudent(
     String schoolId, {
@@ -259,34 +261,36 @@ class SchoolPeopleActions {
     String? departmentId,
     String? tradeId,
     String? tradeSubjectId,
+    void Function(String error)? onEmailFailed,
   }) => _run(
-    () => _repo.updateSchoolStudent(
-      schoolId,
-      studentId,
-      fullName: fullName,
-      email: email,
-      studentNumber: studentNumber,
-      classId: classId,
-      phoneNumber: phoneNumber,
-      newPassword: newPassword,
-      departmentId: departmentId,
-      tradeId: tradeId,
-      tradeSubjectId: tradeSubjectId,
-    ),
+    () async {
+      final emailError = await _repo.updateSchoolStudent(
+        schoolId,
+        studentId,
+        fullName: fullName,
+        email: email,
+        studentNumber: studentNumber,
+        classId: classId,
+        phoneNumber: phoneNumber,
+        newPassword: newPassword,
+        departmentId: departmentId,
+        tradeId: tradeId,
+        tradeSubjectId: tradeSubjectId,
+      );
+      if (emailError != null) onEmailFailed?.call(emailError);
+    },
     () {
       _ref.invalidate(schoolStudentsProvider(schoolId));
       _ref.invalidate(schoolClassesProvider(schoolId)); // class moved
     },
   );
 
-  Future<String?> deleteStudent(
-    String schoolId, {
-    required String studentId,
-  }) => _run(() => _repo.deleteSchoolStudent(schoolId, studentId), () {
-    _ref.invalidate(schoolStudentsProvider(schoolId));
-    _ref.invalidate(schoolClassesProvider(schoolId));
-    _refreshSchools();
-  });
+  Future<String?> deleteStudent(String schoolId, {required String studentId}) =>
+      _run(() => _repo.deleteSchoolStudent(schoolId, studentId), () {
+        _ref.invalidate(schoolStudentsProvider(schoolId));
+        _ref.invalidate(schoolClassesProvider(schoolId));
+        _refreshSchools();
+      });
 
   Future<String?> updateClass(
     String schoolId, {
@@ -298,14 +302,12 @@ class SchoolPeopleActions {
     _ref.invalidate(schoolTeachersProvider(schoolId));
   });
 
-  Future<String?> deleteClass(
-    String schoolId, {
-    required String classId,
-  }) => _run(() => _repo.deleteSchoolClass(schoolId, classId), () {
-    _ref.invalidate(schoolClassesProvider(schoolId));
-    _ref.invalidate(schoolTeachersProvider(schoolId));
-    _refreshSchools();
-  });
+  Future<String?> deleteClass(String schoolId, {required String classId}) =>
+      _run(() => _repo.deleteSchoolClass(schoolId, classId), () {
+        _ref.invalidate(schoolClassesProvider(schoolId));
+        _ref.invalidate(schoolTeachersProvider(schoolId));
+        _refreshSchools();
+      });
 
   Future<String?> removeClassTeacher(
     String schoolId, {
@@ -326,25 +328,24 @@ class SchoolPeopleActions {
     required String email,
     String? phoneNumber,
     String? newPassword,
-  }) => _run(
-    () => _repo.updateSchoolAdmin(
+    void Function(String error)? onEmailFailed,
+  }) => _run(() async {
+    final emailError = await _repo.updateSchoolAdmin(
       schoolId,
       adminId,
       fullName: fullName,
       email: email,
       phoneNumber: phoneNumber,
       newPassword: newPassword,
-    ),
-    () => _ref.invalidate(schoolAdminAccountsProvider(schoolId)),
-  );
+    );
+    if (emailError != null) onEmailFailed?.call(emailError);
+  }, () => _ref.invalidate(schoolAdminAccountsProvider(schoolId)));
 
-  Future<String?> deleteAdmin(
-    String schoolId, {
-    required String adminId,
-  }) => _run(() => _repo.deleteSchoolAdmin(schoolId, adminId), () {
-    _ref.invalidate(schoolAdminAccountsProvider(schoolId));
-    _refreshSchools(); // admin count
-  });
+  Future<String?> deleteAdmin(String schoolId, {required String adminId}) =>
+      _run(() => _repo.deleteSchoolAdmin(schoolId, adminId), () {
+        _ref.invalidate(schoolAdminAccountsProvider(schoolId));
+        _refreshSchools(); // admin count
+      });
 
   // ================================================================
   // SUBJECTS
@@ -400,13 +401,11 @@ class SchoolPeopleActions {
     () => _subjectsChanged(schoolId),
   );
 
-  Future<String?> deleteSubject(
-    String schoolId, {
-    required String subjectId,
-  }) => _run(() => _repo.deleteSchoolSubject(schoolId, subjectId), () {
-    _subjectsChanged(schoolId);
-    _refreshSchools();
-  });
+  Future<String?> deleteSubject(String schoolId, {required String subjectId}) =>
+      _run(() => _repo.deleteSchoolSubject(schoolId, subjectId), () {
+        _subjectsChanged(schoolId);
+        _refreshSchools();
+      });
 
   Future<String?> assignSubject(
     String schoolId, {

@@ -174,7 +174,7 @@ class SuperAdminRepository {
   // SUPER ADMIN — EDIT / DELETE
   // ==================================================================
 
-  Future<void> updateSchoolTeacher(
+  Future<String?> updateSchoolTeacher(
     String schoolId,
     String teacherId, {
     required String fullName,
@@ -196,7 +196,7 @@ class SuperAdminRepository {
     return api.deleteSchoolTeacher(schoolId, teacherId);
   }
 
-  Future<void> updateSchoolStudent(
+  Future<String?> updateSchoolStudent(
     String schoolId,
     String studentId, {
     required String fullName,
@@ -324,7 +324,7 @@ class SuperAdminRepository {
     return api.getSchoolAdminAccounts(schoolId);
   }
 
-  Future<void> updateSchoolAdmin(
+  Future<String?> updateSchoolAdmin(
     String schoolId,
     String adminId, {
     required String fullName,

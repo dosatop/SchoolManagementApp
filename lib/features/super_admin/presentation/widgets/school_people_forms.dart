@@ -80,7 +80,8 @@ Future<bool> showEditTeacherSheet(
     fullName: teacher.fullName,
     email: teacher.email,
     phoneNumber: teacher.phoneNumber,
-    onSave: (container, name, email, phone, password) => container
+    onSave: (container, name, email, phone, password, onEmailFailed) =>
+        container
         .read(schoolPeopleActionsProvider)
         .updateTeacher(
           schoolId,
@@ -89,6 +90,7 @@ Future<bool> showEditTeacherSheet(
           email: email,
           phoneNumber: phone,
           newPassword: password,
+          onEmailFailed: onEmailFailed,
         ),
   ),
   'Teacher updated',
@@ -105,7 +107,8 @@ Future<bool> showEditAdminSheet(
     fullName: admin.fullName,
     email: admin.email,
     phoneNumber: admin.phoneNumber,
-    onSave: (container, name, email, phone, password) => container
+    onSave: (container, name, email, phone, password, onEmailFailed) =>
+        container
         .read(schoolPeopleActionsProvider)
         .updateAdmin(
           schoolId,
@@ -114,6 +117,7 @@ Future<bool> showEditAdminSheet(
           email: email,
           phoneNumber: phone,
           newPassword: password,
+          onEmailFailed: onEmailFailed,
         ),
   ),
   'Administrator updated',
@@ -302,7 +306,9 @@ Future<bool> _openForm(
   Widget form,
   String successMessage,
 ) async {
-  final created = await showModalBottomSheet<bool>(
+  // true = saved. A String = saved, but the new password couldn't be
+  // emailed (the String says why).
+  final result = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -310,7 +316,30 @@ Future<bool> _openForm(
     builder: (_) => form,
   );
 
-  if (created == true && context.mounted) {
+  if (result is String && context.mounted) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        icon: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+        title: Text(successMessage),
+        content: Text(
+          'The new password was saved but not emailed: $result\n\n'
+          'Give them the new password yourself.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    return true;
+  }
+
+  if (result == true && context.mounted) {
     HapticFeedback.mediumImpact();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -328,7 +357,7 @@ Future<bool> _openForm(
         ),
       );
   }
-  return created == true;
+  return result == true || result is String;
 }
 
 // ====================================================================
@@ -499,6 +528,7 @@ class _AddStudentFormState extends ConsumerState<_AddStudentForm> {
 
     final actions = ref.read(schoolPeopleActionsProvider);
 
+    String? emailError;
     final error = _editing
         ? await actions.updateStudent(
             widget.schoolId,
@@ -509,6 +539,7 @@ class _AddStudentFormState extends ConsumerState<_AddStudentForm> {
             classId: _classId!,
             phoneNumber: _blankToNull(_phone.text),
             newPassword: _blankToNull(_password.text),
+            onEmailFailed: (e) => emailError = e,
             departmentId: _departmentId,
             tradeId: _tradeId,
             tradeSubjectId: _tradeSubjectId,
@@ -529,7 +560,7 @@ class _AddStudentFormState extends ConsumerState<_AddStudentForm> {
     if (!mounted) return;
 
     if (error == null) {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(emailError ?? true);
     } else {
       setState(() {
         _saving = false;
@@ -872,6 +903,7 @@ typedef _SaveAccount =
       String email,
       String? phoneNumber,
       String? newPassword,
+      void Function(String error) onEmailFailed,
     );
 
 class _EditAccountForm extends ConsumerStatefulWidget {
@@ -921,18 +953,20 @@ class _EditAccountFormState extends ConsumerState<_EditAccountForm> {
       _error = null;
     });
 
+    String? emailError;
     final error = await widget.onSave(
       ref,
       _name.text.trim(),
       _email.text.trim(),
       _blankToNull(_phone.text),
       _blankToNull(_password.text),
+      (e) => emailError = e,
     );
 
     if (!mounted) return;
 
     if (error == null) {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(emailError ?? true);
     } else {
       setState(() {
         _saving = false;

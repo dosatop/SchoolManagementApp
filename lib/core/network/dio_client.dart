@@ -60,14 +60,24 @@ class DioClient {
     return copy;
   }
 
+  static const _secretKeys = {
+    'password',
+    'confirmPassword',
+    'newPassword',
+    'temporaryPassword',
+    'accessToken',
+    'refreshToken',
+  };
+
+  // Hides secrets at any depth, in requests and responses.
   Object? _safeBody(Object? data) {
     if (data is Map) {
-      final copy = Map<String, dynamic>.from(data);
-      for (final key in ['password', 'confirmPassword', 'newPassword']) {
-        if (copy.containsKey(key)) copy[key] = '***';
-      }
-      return copy;
+      return {
+        for (final e in data.entries)
+          e.key: _secretKeys.contains(e.key) ? '***' : _safeBody(e.value),
+      };
     }
+    if (data is List) return data.map(_safeBody).toList();
     return data;
   }
 
@@ -100,7 +110,7 @@ class DioClient {
           if (kDebugMode) {
             AppLogger.logger.i(
               '← ${response.statusCode} ${response.requestOptions.uri}\n'
-              'Data: ${_short(response.data)}',
+              'Data: ${_short(_safeBody(response.data))}',
             );
           }
 
@@ -113,7 +123,7 @@ class DioClient {
               '✕ ${error.response?.statusCode ?? error.type.name} '
               '${error.requestOptions.uri}\n'
               '${error.message}\n'
-              'Response: ${_short(error.response?.data)}',
+              'Response: ${_short(_safeBody(error.response?.data))}',
             );
           }
 
