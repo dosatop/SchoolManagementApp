@@ -3,11 +3,13 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 // ==================================================================
 // ADAPTIVE NAV BAR
 // ==================================================================
-// iOS / macOS      → floating "liquid glass" bar (tap OR slide it)
+// iOS 26+          → Apple's real Liquid Glass tab bar (UIKit)
+// Older iOS, macOS → floating "liquid glass" bar (tap OR slide it)
 // Android / others → Material 3 NavigationBar
 //
 // In the dashboard:
@@ -55,6 +57,15 @@ bool isCupertino(BuildContext context) {
   return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 }
 
+/// True on iOS 26+, where Apple's own glass tab bar is available.
+bool _useNativeGlass(BuildContext context) =>
+    isCupertino(context) && NativeLiquidGlassUtils.supportsLiquidGlass;
+
+// Native bar: its height, plus the clear strip the package keeps above
+// it so the glass glow isn't cut off.
+const double _kNativeBarHeight = 72;
+const double _kNativeGlow = 20;
+
 // Bar geometry (shared by the bar and the page padding).
 const double _kBarHeight = 66;
 const double _kBarGap = 12; // breathing room between page and bar
@@ -67,9 +78,13 @@ double _barBottomMargin(BuildContext context) {
 
 /// Total space the floating glass bar takes at the bottom of the
 /// screen, plus a small gap. 0 on Android.
-double glassBarSpace(BuildContext context) => isCupertino(context)
-    ? _kBarHeight + _barBottomMargin(context) + _kBarGap
-    : 0;
+double glassBarSpace(BuildContext context) {
+  if (!isCupertino(context)) return 0;
+  final bar = _useNativeGlass(context)
+      ? _kNativeBarHeight + _kNativeGlow
+      : _kBarHeight + _kBarGap;
+  return bar + _barBottomMargin(context);
+}
 
 /// Extra bottom space a list needs to clear the glass bar.
 /// Returns 0 inside [SlidingIndexedStack] (it already makes the space),
@@ -109,6 +124,15 @@ class AdaptiveNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_useNativeGlass(context)) {
+      return _NativeGlassBar(
+        items: items,
+        currentIndex: currentIndex,
+        onTap: onTap,
+        activeColor: activeColor,
+      );
+    }
+
     if (isCupertino(context)) {
       return _LiquidGlassBar(
         items: items,
@@ -164,6 +188,61 @@ Widget _badged(Widget icon, AdaptiveNavItem item) {
     label: Text(item.badge > 99 ? '99+' : '${item.badge}'),
     child: icon,
   );
+}
+
+// ==================================================================
+// iOS 26+ NATIVE LIQUID GLASS BAR
+// ==================================================================
+// Hides itself behind dialogs, sheets and pushed pages, so it doesn't
+// need LiquidGlassNavigatorObserver (which throws on Android).
+
+class _NativeGlassBar extends StatelessWidget {
+  const _NativeGlassBar({
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.activeColor,
+  });
+
+  final List<AdaptiveNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final Color activeColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 0, 12, _barBottomMargin(context)),
+      // Fixed height: the package draws nothing until its icons are ready.
+      child: SizedBox(
+        height: _kNativeBarHeight + _kNativeGlow,
+        child: LiquidGlassTabBar(
+          height: _kNativeBarHeight,
+          currentIndex: currentIndex,
+          selectedItemColor: activeColor,
+          onTabSelected: (i) {
+            if (i != currentIndex) onTap(i);
+          },
+          items: [
+            for (final item in items)
+              LiquidGlassTabItem(
+                label: item.label,
+                icon: NativeLiquidGlassIcon.iconData(item.iosIcon ?? item.icon),
+                selectedIcon: NativeLiquidGlassIcon.iconData(
+                  item.iosActiveIcon ?? item.iosIcon ?? item.activeIcon,
+                ),
+                iosBadgeValue: item.badge <= 0
+                    ? null
+                    : item.badge > 99
+                    ? '99+'
+                    : '${item.badge}',
+                iosBadgeColor: item.badgeColor,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 // ==================================================================
